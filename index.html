@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- This meta tag is the key for mobile responsiveness -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Lab: Speed Measurement Transducers</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- jsPDF and html2canvas for PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for spinner icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* Custom styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden; /* Prevent horizontal scroll */
+        }
+        
+        /* Tab button styling */
+        .tab-button {
+            @apply px-4 py-2 font-medium text-sm rounded-lg transition-all duration-200;
+        }
+        .tab-button.active {
+            @apply bg-blue-600 text-white shadow-md;
+        }
+        .tab-button:not(.active) {
+            @apply text-gray-600 hover:bg-gray-200;
+        }
+        
+        /* Content pane styling */
+        .tab-content {
+            @apply hidden bg-white p-6 rounded-lg shadow-lg;
+        }
+        .tab-content.active {
+            @apply block;
+        }
+
+        /* New Quiz Styling */
+        .quiz-option-container {
+            @apply flex items-center p-3 my-2 border border-gray-300 rounded-lg transition-all duration-150 cursor-pointer hover:bg-gray-100;
+        }
+        .quiz-option-container.correct {
+            @apply bg-green-100 border-green-400 font-medium;
+        }
+        .quiz-option-container.incorrect {
+            @apply bg-red-100 border-red-400;
+        }
+        .quiz-option-container.disabled {
+            @apply cursor-not-allowed opacity-70 hover:bg-transparent;
+        }
+        .quiz-option-container.correct.disabled {
+            @apply opacity-100;
+        }
+        
+        /* Custom radio button "bubble" */
+        input[type="radio"] {
+            @apply h-5 w-5 mr-3 text-blue-600 border-gray-400 focus:ring-blue-500 transition-all duration-150;
+        }
+        
+        .quiz-feedback {
+            @apply text-sm font-medium mt-2;
+        }
+        .quiz-feedback.correct {
+            @apply text-green-700;
+        }
+        .quiz-feedback.incorrect {
+            @apply text-red-700;
+        }
+
+        /* Spinner animation */
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        /* Small utility to hide scrollbars for overflow-x containers */
+        .no-scrollbar {
+            -ms-overflow-style: none; /* IE and Edge */
+            scrollbar-width: none; /* Firefox */
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+
+        /* Cover Page Styling */
+        #cover-page {
+            /* Full screen fixed layout on top of everything */
+            @apply fixed top-0 left-0 w-full h-full bg-white z-50 flex flex-col justify-center items-center p-4;
+            transition: opacity 0.5s ease-out; /* Fade out transition */
+        }
+        
+        /* Main Lab Content Styling */
+        #main-lab-content {
+            transition: opacity 0.5s ease-in; /* Fade in transition */
+        }
+
+        /* Simple utility class for hiding elements */
+        .hidden-content {
+            display: none;
+        }
+    </style>
+</head>
+<!-- Body no longer needs padding, as it's on the main-lab-content div -->
+<body class="bg-gray-100">
+
+    <!-- Cover Page Section -->
+    <div id="cover-page">
+        <!-- Using max-w-5xl to match the approximate width in the image -->
+        <div class="w-full max-w-5xl mx-auto">
+            
+            <!-- Blue Title Bar: Using a dark blue (e.g., blue-900) -->
+            <div class="bg-blue-900 text-white p-4 rounded-t-lg shadow-lg">
+                <h1 class="text-3xl md:text-4xl font-bold text-center">Virtual Lab: Study of Speed Measurement Transducers</h1>
+            </div>
+            
+            <!-- White Content Area -->
+            <div class="bg-white p-6 md:p-10 shadow-lg rounded-b-lg text-center">
+                
+                <!-- Student Names Grid: 3 cols on desktop, 1 col on mobile -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-8">
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-800">Hanit Madhani</h2>
+                        <p class="text-gray-600">60005230036</p>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-800">Dhruv Shah</h2>
+                        <p class="text-gray-600">60005230004</p>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-800">Dhanraj Panchal</h2>
+                        <p class="text-gray-600">60005230029</p>
+                    </div>
+                </div>
+
+                <!-- Guide -->
+                <div class="my-10">
+                    <p class="text-lg text-gray-700">Under the guidance of</p>
+                    <h3 class="text-2xl font-semibold text-gray-900">Prof. Rajkumar Patil</h3>
+                    <p class="text-lg text-gray-700">Project Guide</p>
+                </div>
+
+                <!-- College Logo -->
+                <div class="flex justify-center my-10">
+                    <!-- Using the retrieved logo URL -->
+                    <img src='https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/DJSCE_Logo.png/250px-DJSCE_Logo.png' alt="DJSCE College Logo" class="h-32 md:h-40">
+                </div>
+
+                <!-- Department Info -->
+                <div class="space-y-1 text-xl md:text-2xl font-medium text-gray-800">
+                    <p>Department of Mechanical Engineering</p>
+                    <p>DJSCE</p>
+                    <p>Mumbai University</p>
+                    <p>2025-26</p>
+                </div>
+
+                <!-- Continue Button -->
+                <div class="mt-12">
+                    <button id="continue-btn" class="px-10 py-3 bg-blue-600 text-white text-lg font-semibold rounded-lg shadow-md hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Continue
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Lab Content (Initially Hidden) -->
+    <!-- All padding (p-4 md:p-8) is moved here from the body tag -->
+    <div id="main-lab-content" class="hidden-content p-4 md:p-8" style="opacity: 0;">
+        <!-- max-w-6xl sets a max width on large screens, mx-auto centers it -->
+        <div class="max-w-6xl mx-auto">
+            <!-- Header -->
+            <header class="bg-white shadow-md rounded-lg p-6 mb-6">
+                <h1 class="text-3xl font-bold text-center text-blue-800">
+                    Virtual Lab: Study of Speed Measurement Transducers
+                </h1>
+                <!-- "Project by" line removed, as it's on the cover page -->
+            </header>
+
+            <!-- Navigation Tabs: horizontally scrollable on small screens -->
+            <div class="overflow-x-auto no-scrollbar mb-6">
+                <nav class="flex gap-2 px-2 md:justify-center" id="tab-navigation">
+                    <button class="tab-button flex-shrink-0 active" onclick="showTab('aim')">Aim</button>
+                    <button class="tab-button flex-shrink-0" onclick="showTab('theory')">Theory</button>
+                    <button class="tab-button flex-shrink-0" onclick="showTab('procedure')">Procedure</button>
+                    <button class="tab-button flex-shrink-0" onclick="showTab('pre-quiz')">Pre-Quiz</button>
+                    <button class="tab-button flex-shrink-0" onclick="showTab('simulation')">Simulation</button>
+                    <button class="tab-button flex-shrink-0" onclick="showTab('results')">Results</button>
+                    <button class="tab-button flex-shrink-0" onclick="showTab('post-quiz')">Post-Quiz</button>
+                </nav>
+            </div>
+
+            <!-- Content Area -->
+            <main id="tab-content-container">
+
+                <!-- Aim -->
+                <section id="aim-content" class="tab-content active">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Aim</h2>
+                    <p class="text-gray-700 leading-relaxed">
+                        To study the characteristics of various speed measurement transducers and to measure the speed (RPM) of a virtual motor using them. This lab will compare the readings from:
+                    </p>
+                    <ul class="list-disc list-inside mt-4 text-gray-700 space-y-2">
+                        <li>DC Tacho-generator (Contact type)</li>
+                        <li>Inductive Proximity Sensor (Non-contact type)</li>
+                        <li>Photoelectric Sensor (Non-contact type)</li>
+                        <li>Hall Effect Sensor (Non-contact type)</li>
+                    </ul>
+                </section>
+
+                <!-- Theory -->
+                <section id="theory-content" class="tab-content">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Theory</h2>
+                    <div class="space-y-6 text-gray-700 leading-relaxed">
+                        <div>
+                            <h3 class="text-lg font-semibold mb-2">1. DC Tacho-generator</h3>
+                            <p>A tacho-generator is a small DC generator that produces an output voltage directly proportional to its rotational speed (RPM). It is a contact-type sensor, meaning it must be physically coupled to the rotating shaft. The polarity of the output voltage indicates the direction of rotation.</p>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold mb-2">2. Inductive Proximity Sensor</h3>
+                            <p>This is a non-contact sensor that detects the presence of metallic objects. It generates a high-frequency electromagnetic field. When a metal target (like a tooth on a gear) enters the field, it induces eddy currents, which change the sensor's oscillator amplitude. This change is detected and converted into a digital pulse. By counting these pulses over time, speed can be calculated.</p>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold mb-2">3. Photoelectric Sensor</h3>
+                            <p>This non-contact sensor uses a beam of light to detect objects. A common method for speed measurement is to use a reflective tape on the shaft and a sensor in "diffuse-reflective" mode. The sensor emits light, which is reflected by the tape back to the sensor's receiver once per revolution, generating a pulse. Speed is determined by the frequency of these pulses.</p>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold mb-2">4. Hall Effect Sensor</h3>
+                            <p>A Hall Effect sensor is a non-contact transducer that varies its output voltage in response to a magnetic field. For speed measurement, it's typically used with a rotating disc or shaft that has magnets attached. As each magnet passes the sensor, it generates a digital pulse. The frequency of these pulses is directly proportional to the rotational speed.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Procedure -->
+                <section id="procedure-content" class="tab-content">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Procedure</h2>
+                    <ol class="list-decimal list-inside text-gray-700 space-y-3 leading-relaxed">
+                        <li>First, navigate to the <strong>Pre-Quiz</strong> tab and answer the questions to test your basic knowledge.</li>
+                        <li>Go to the <strong>Simulation</strong> tab.</li>
+                        <li>You will see a slider labeled "Set Motor Speed (RPM)". Adjust this slider to the desired speed.</li>
+                        <li>Observe the fan visual, which will spin at a speed corresponding to your setting.</li>
+                        <li>Click the <strong>"Take Reading"</strong> button. This will simulate a measurement from all four sensors at the set speed.</li>
+                        <li>Navigate to the <strong>Results</strong> tab. You will see your reading added to the data table.</li>
+                        <li>The **four plot graphs** below the table will automatically update to show the performance of each sensor against the ideal set speed.</li>
+                        <li>Repeat steps 3-6 for several different motor speeds to build the graphs and compare sensor linearity.</li>
+                        <li>When finished, click the <strong>"Export to PDF"</strong> button to save a report of your table and graphs.</li>
+                        <li>Use the <strong>"Clear All Data"</strong> button in the Simulation tab to reset the experiment.</li>
+                        <li>Finally, take the <strong>Post-Quiz</strong> to evaluate what you've learned.</li>
+                    </ol>
+                </section>
+
+                <!-- Pre-Quiz -->
+                <section id="pre-quiz-content" class="tab-content">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Pre-Quiz</h2>
+                    <p class="text-gray-600 mb-6">Test your knowledge before starting the experiment.</p>
+                    <!-- Quizzes are naturally responsive (flex-col) -->
+                    <div class="space-y-6" id="pre-quiz-container">
+                        
+                        <!-- Q1 -->
+                        <div class="quiz-question" data-question="0" data-quiz="pre">
+                            <p class="font-medium mb-2">1. What is the primary function of a transducer?</p>
+                            <div class="flex flex-col">
+                                <label for="pre-q0-A" class="quiz-option-container" id="pre-q0-label-A">
+                                    <input type="radio" id="pre-q0-A" name="pre-q0" value="A" onclick="checkAnswer('pre', 0, 'A')">
+                                    <span>A. To convert one form of energy to another.</span>
+                                </label>
+                                <label for="pre-q0-B" class="quiz-option-container" id="pre-q0-label-B">
+                                    <input type="radio" id="pre-q0-B" name="pre-q0" value="B" onclick="checkAnswer('pre', 0, 'B')">
+                                    <span>B. To amplify an electrical signal.</span>
+                                </label>
+                                <label for="pre-q0-C" class="quiz-option-container" id="pre-q0-label-C">
+                                    <input type="radio" id="pre-q0-C" name="pre-q0" value="C" onclick="checkAnswer('pre', 0, 'C')">
+                                    <span>C. To store electrical charge.</span>
+                                </label>
+                                <label for="pre-q0-D" class="quiz-option-container" id="pre-q0-label-D">
+                                    <input type="radio" id="pre-q0-D" name="pre-q0" value="D" onclick="checkAnswer('pre', 0, 'D')">
+                                    <span>D. To display a measurement.</span>
+                                </label>
+                            </div>
+                            <div class="quiz-feedback" id="pre-feedback-0"></div>
+                        </div>
+                        
+                        <!-- Q2 -->
+                        <div class="quiz-question" data-question="1" data-quiz="pre">
+                            <p class="font-medium mb-2">2. Which of the following is typically a <strong class="text-blue-700">contact-type</strong> speed sensor?</p>
+                            <div class="flex flex-col">
+                                <label for="pre-q1-A" class="quiz-option-container" id="pre-q1-label-A">
+                                    <input type="radio" id="pre-q1-A" name="pre-q1" value="A" onclick="checkAnswer('pre', 1, 'A')">
+                                    <span>A. Inductive Proximity Sensor</span>
+                                </label>
+                                <label for="pre-q1-B" class="quiz-option-container" id="pre-q1-label-B">
+                                    <input type="radio" id="pre-q1-B" name="pre-q1" value="B" onclick="checkAnswer('pre', 1, 'B')">
+                                    <span>B. Hall Effect Sensor</span>
+                                </label>
+                                <label for="pre-q1-C" class="quiz-option-container" id="pre-q1-label-C">
+                                    <input type="radio" id="pre-q1-C" name="pre-q1" value="C" onclick="checkAnswer('pre', 1, 'C')">
+                                    <span>C. DC Tacho-generator</span>
+                                </label>
+                                <label for="pre-q1-D" class="quiz-option-container" id="pre-q1-label-D">
+                                    <input type="radio" id="pre-q1-D" name="pre-q1" value="D" onclick="checkAnswer('pre', 1, 'D')">
+                                    <span>D. Photoelectric Sensor</span>
+                                </label>
+                            </div>
+                            <div class="quiz-feedback" id="pre-feedback-1"></div>
+                        </div>
+
+                        <!-- Q3 -->
+                        <div class="quiz-question" data-question="2" data-quiz="pre">
+                            <p class="font-medium mb-2">3. What does "RPM" stand for?</p>
+                            <div class="flex flex-col">
+                                <label for="pre-q2-A" class="quiz-option-container" id="pre-q2-label-A">
+                                    <input type="radio" id="pre-q2-A" name="pre-q2" value="A" onclick="checkAnswer('pre', 2, 'A')">
+                                    <span>A. Revolutions Per Minute</span>
+                                </label>
+                                <label for="pre-q2-B" class="quiz-option-container" id="pre-q2-label-B">
+                                    <input type="radio" id="pre-q2-B" name="pre-q2" value="B" onclick="checkAnswer('pre', 2, 'B')">
+                                    <span>B. Rotations Per Millisecond</span>
+                                </label>
+                                <label for="pre-q2-C" class="quiz-option-container" id="pre-q2-label-C">
+                                    <input type="radio" id="pre-q2-C" name="pre-q2" value="C" onclick="checkAnswer('pre', 2, 'C')">
+                                    <span>C. Revolutions Per Millimeter</span>
+                                </label>
+                                <label for="pre-q2-D" class="quiz-option-container" id="pre-q2-label-D">
+                                    <input type="radio" id="pre-q2-D" name="pre-q2" value="D" onclick="checkAnswer('pre', 2, 'D')">
+                                    <span>D. Rotational Phase Margin</span>
+                                </label>
+                            </div>
+                            <div class="quiz-feedback" id="pre-feedback-2"></div>
+                        </div>
+
+                        <!-- Q4 -->
+                        <div class="quiz-question" data-question="3" data-quiz="pre">
+                            <p class="font-medium mb-2">4. A Hall Effect sensor is used to detect...</p>
+                            <div class="flex flex-col">
+                                <label for="pre-q3-A" class="quiz-option-container" id="pre-q3-label-A">
+                                    <input type="radio" id="pre-q3-A" name="pre-q3" value="A" onclick="checkAnswer('pre', 3, 'A')">
+                                    <span>A. Changes in light</span>
+                                </label>
+                                <label for="pre-q3-B" class="quiz-option-container" id="pre-q3-label-B">
+                                    <input type="radio" id="pre-q3-B" name="pre-q3" value="B" onclick="checkAnswer('pre', 3, 'B')">
+                                    <span>B. Physical contact</span>
+                                </label>
+                                <label for="pre-q3-C" class="quiz-option-container" id="pre-q3-label-C">
+                                    <input type="radio" id="pre-q3-C" name="pre-q3" value="C" onclick="checkAnswer('pre', 3, 'C')">
+                                    <span>C. Magnetic fields</span>
+                                </label>
+                                <label for="pre-q3-D" class="quiz-option-container" id="pre-q3-label-D">
+                                    <input type="radio" id="pre-q3-D" name="pre-q3" value="D" onclick="checkAnswer('pre', 3, 'D')">
+                                    <span>D. Metallic (non-magnetic) objects</span>
+                                </label>
+                            </div>
+                            <div class="quiz-feedback" id="pre-feedback-3"></div>
+                        </div>
+
+                        <!-- Q5 -->
+                        <div class="quiz-question" data-question="4" data-quiz="pre">
+                            <p class="font-medium mb-2">5. An inductive proximity sensor can only detect...</p>
+                            <div class="flex flex-col">
+                                <label for="pre-q4-A" class="quiz-option-container" id="pre-q4-label-A">
+                                    <input type="radio" id="pre-q4-A" name="pre-q4" value="A" onclick="checkAnswer('pre', 4, 'A')">
+                                    <span>A. Reflective objects</span>
+                                </label>
+                                <label for="pre-q4-B" class="quiz-option-container" id="pre-q4-label-B">
+                                    <input type="radio" id="pre-q4-B" name="pre-q4" value="B" onclick="checkAnswer('pre', 4, 'B')">
+                                    <span>B. Metallic objects</span>
+                                </label>
+                                <label for="pre-q4-C" class="quiz-option-container" id="pre-q4-label-C">
+                                    <input type="radio" id="pre-q4-C" name="pre-q4" value="C" onclick="checkAnswer('pre', 4, 'C')">
+                                    <span>C. Any solid object</span>
+                                </label>
+                                <label for="pre-q4-D" class="quiz-option-container" id="pre-q4-label-D">
+                                    <input type="radio" id="pre-q4-D" name="pre-q4" value="D" onclick="checkAnswer('pre', 4, 'D')">
+                                    <span>D. Objects that block light</span>
+                                </label>
+                            </div>
+                            <div class="quiz-feedback" id="pre-feedback-4"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Simulation -->
+                <section id="simulation-content" class="tab-content">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-6">Simulation</h2>
+                    
+                    <!-- grid-cols-1 on mobile, md:grid-cols-2 on medium+ -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        
+                        <!-- Controls -->
+                        <div class="bg-gray-50 p-6 rounded-lg shadow-inner">
+                            <div class="mb-6">
+                                <label for="motor-speed-slider" class="block font-medium text-gray-700 mb-2">Set Motor Speed (RPM):</label>
+                                <input type="range" id="motor-speed-slider" min="0" max="3000" value="1500" step="50" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                                <div class="text-center text-2xl font-bold text-blue-700 mt-3" id="motor-speed-display">
+                                    1500 RPM
+                                </div>
+                            </div>
+
+                            <!-- flex-col on mobile, sm:flex-row on small+ -->
+                            <div class="flex flex-col sm:flex-row gap-4">
+                                <button id="take-reading-btn" class="w-full px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition-all duration-200">
+                                    Take Reading
+                                </button>
+                                <button id="clear-data-btn" class="w-full px-6 py-3 bg-red-600 text-white font-semibold rounded-lg shadow-md hover:bg-red-700 transition-all duration-200">
+                                    Clear All Data
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Visual -->
+                        <div class="flex justify-center items-center py-4">
+                            <div id="motor-visual" class="w-36 h-36 sm:w-48 sm:h-48 md:w-64 md:h-64 flex justify-center items-center text-blue-500">
+                                <i class="fas fa-fan text-6xl sm:text-7xl md:text-9xl"></i>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- Results -->
+                <section id="results-content" class="tab-content">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-semibold text-gray-800">Results</h2>
+                        <!-- Added "Export to PDF" button -->
+                        <button id="export-pdf-btn" class="px-4 py-2 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition-all duration-200">
+                            Export to PDF
+                        </button>
+                    </div>
+                    
+                    <!-- Data Table: overflow-x-auto makes it scroll on mobile -->
+                    <h3 class="text-xl font-semibold text-gray-700 mb-3">Readings Table</h3>
+                    <div class="overflow-x-auto shadow-md rounded-lg mb-8">
+                        <table class="w-full text-sm text-left text-gray-600">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3">Reading #</th>
+                                    <th scope="col" class="px-6 py-3">Set Speed (RPM)</th>
+                                    <th scope="col" class="px-6 py-3">Tachometer (RPM)</th>
+                                    <th scope="col" class="px-6 py-3">Proximity (RPM)</th>
+                                    <th scope="col" class="px-6 py-3">Photoelectric (RPM)</th>
+                                    <th scope="col" class="px-6 py-3">Hall Effect (RPM)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="results-table-body">
+                                <!-- Data rows will be injected by JS -->
+                                <tr class="bg-white border-b">
+                                    <td colspan="6" class="px-6 py-4 text-center text-gray-500">No readings taken yet. Go to the Simulation tab.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Graphs: grid-cols-1 on mobile, lg:grid-cols-2 on large+ -->
+                    <h3 class="text-xl font-semibold text-gray-700 mb-3">Sensor Performance Graphs</h3>
+                    <p class="text-gray-600 mb-6">These graphs plot the sensor's reading (Y-axis) against the motor's set speed (X-axis). A perfect sensor would match the dashed "Ideal" line exactly.</p>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="p-4 bg-white rounded-lg shadow-inner border border-gray-200 h-56 sm:h-64 md:h-72">
+                            <canvas id="tacho-chart"></canvas>
+                        </div>
+                        <div class="p-4 bg-white rounded-lg shadow-inner border border-gray-200 h-56 sm:h-64 md:h-72">
+                            <canvas id="prox-chart"></canvas>
+                        </div>
+                        <div class="p-4 bg-white rounded-lg shadow-inner border border-gray-200 h-56 sm:h-64 md:h-72">
+                            <canvas id="photo-chart"></canvas>
+                        </div>
+                        <div class="p-4 bg-white rounded-lg shadow-inner border border-gray-200 h-56 sm:h-64 md:h-72">
+                            <canvas id="hall-chart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Post-Quiz -->
+                <section id="post-quiz-content" class="tab-content">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Post-Quiz</h2>
+                    <p class="text-gray-600 mb-6">Test what you've learned from the experiment.</p>
+                    <div class="space-y-6" id="post-quiz-container">
+                        
+                        <!-- Q1 -->
+                        <div class="quiz-question" data-question="0" data-quiz="post">
+                            <p class="font-medium mb-2">1. A DC Tacho-generator's output is a(n)...</p>
+                            <div class="flex flex-col">
+                                <label for="post-q0-A" class="quiz-option-container" id="post-q0-label-A">
+                                    <input type="radio" id="post-q0-A" name="post-q0" value="A" onclick="checkAnswer('post', 0, 'A')">
+                                    <span>A. Digital pulse train</span>
+                                </label>
+                                <label for="post-q0-B" class="quiz-option-container" id="post-q0-label-B">
+                                    <input type="radio" id="post-q0-B" name="post-q0" value="B" onclick="checkAnswer('post', 0, 'B')">
+                                    <span>B. Analog voltage proportional to speed</span>
+                                </label>
+                                <label for="post-q0-C" class="quiz-option-container" id="post-q0-label-C">
+                                    <input type="radio" id="post-q0-C" name="post-q0" value="C" onclick="checkAnswer('post', 0, 'C')">
+                                    <span>C. Change in resistance</span>
+                                </label>
+                                <label for="post-q0-D" class="quiz-option-container" id="post-q0-label-D">
+                                    <input type="radio" id="post-q0-D" name="post-q0" value="D" onclick="checkAnswer('post', 0, 'D')">
+                                    <span>D. Flashing light</span>
+                                </label>
+                            </div>
+                            <div class="quiz-feedback" id="post-feedback-0"></div>
+                        </div>
+                        
+                        <!-- Q2 -->
+                        <div class="quiz-question" data-question="1" data-quiz="post">
+                            <p class="font-medium mb-2">2. What is a key advantage of a photoelectric sensor over an inductive proximity sensor?</p>
+                            <div class="flex flex-col">
+                                <label for="post-q1-A" class="quiz-option-container" id="post-q1-label-A">
+                                    <input type="radio" id="post-q1-A" name="post-q1" value="A" onclick="checkAnswer('post', 1, 'A')">
+                                    <span>A. It is much cheaper.</span>
+                                </label>
+                                <label for="post-q1-B" class="quiz-option-container" id="post-q1-label-B">
+                                    <input type="radio" id="post-q1-B" name="post-q1" value="B" onclick="checkAnswer('post', 1, 'B')">
+                                    <span>B. It is a contact-type sensor.</span>
+                                </label>
+                                <label for="post-q1-C" class="quiz-option-container" id="post-q1-label-C">
+                                    <input type="radio" id="post-q1-C" name="post-q1" value="C" onclick="checkAnswer('post', 1, 'C')">
+                                    <span>C. It can detect non-metallic objects (e.g., reflective tape).</span>
+                                </label>
+                                <label for="post-q1-D" class="quiz-option-container" id="post-q1-label-D">
+                                    <input type="radio" id="post-q1-D" name="post-q1" value="D" onclick="checkAnswer('post', 1, 'D')">
+                                    <span>D. It does not require a power source.</span>
+                                </label>
+                            </div>
+                            <div class="quiz-feedback" id="post-feedback-1"></div>
+                        </div>
+
+                        <!-- Q3 -->
+                        <div class="quiz-question" data-question="2" data-quiz="post">
+                            <p class="font-medium mb-2">3. A Hall Effect sensor typically generates a...?</p>
+                            <div class="flex flex-col">
+                                <label for="post-q2-A" class="quiz-option-container" id="post-q2-label-A">
+                                    <input type="radio" id="post-q2-A" name="post-q2" value="A" onclick="checkAnswer('post', 2, 'A')">
+                                    <span>A. Variable voltage based on distance.</span>
+                                </label>
+                                <label for="post-q2-B" class="quiz-option-container" id="post-q2-label-B">
+                                    <input type="radio" id="post-q2-B" name="post-q2" value="B" onclick="checkAnswer('post', 2, 'B')">
+                                    <span>B. Change in resistance.</span>
+                                </label>
+                                <label for="post-q2-C" class="quiz-option-container" id="post-q2-label-C">
+                                    <input type="radio" id="post-q2-C" name="post-q2" value="C" onclick="checkAnswer('post', 2, 'C')">
+                                    <span>C. Digital pulse when a magnet passes.</span>
+                                </label>
+                                <label for="post-q2-D" class="quiz-option-container" id="post-q2-label-D">
+                                    <input type="radio" id="post-q2-D" name="post-q2" value="D" onclick="checkAnswer('post', 2, 'D')">
+                                    <span>D. High-frequency electromagnetic field.</span>
+                                </label>
+                            </div>
+                            <div class="quiz-feedback" id="post-feedback-2"></div>
+                        </div>
+
+                        <!-- Q4 -->
+                        <div class="quiz-question" data-question="3" data-quiz="post">
+                            <p class="font-medium mb-2">4. If a 60-tooth gear rotates at 1200 RPM, how many pulses per <strong class="text-blue-700">second</strong> will a proximity sensor generate?</p>
+                            <div class="flex flex-col">
+                                <label for="post-q3-A" class="quiz-option-container" id="post-q3-label-A">
+                                    <input type="radio" id="post-q3-A" name="post-q3" value="A" onclick="checkAnswer('post', 3, 'A')">
+                                    <span>A. 1200</span>
+                                </label>
+                                <label for="post-q3-B" class="quiz-option-container" id="post-q3-label-B">
+                                    <input type="radio" id="post-q3-B" name="post-q3" value="B" onclick="checkAnswer('post', 3, 'B')">
+                                    <span>B. 72000</span>
+                                </label>
+                                <label for="post-q3-C" class="quiz-option-container" id="post-q3-label-C">
+                                    <input type="radio" id="post-q3-C" name="post-q3" value="C" onclick="checkAnswer('post', 3, 'C')">
+                                    <span>C. 60</span>
+                                </label>
+                                <label for="post-q3-D" class="quiz-option-container" id="post-q3-label-D">
+                                    <input type="radio" id="post-q3-D" name="post-q3" value="D" onclick="checkAnswer('post', 3, 'D')">
+                                    <span>D. 20</span>
+                                </label>
+                            </div>
+                            <div class="quiz-feedback" id="post-feedback-3"></div>
+                        </div>
+
+                        <!-- Q5 -->
+                        <div class="quiz-question" data-question="4" data-quiz="post">
+                            <p class="font-medium mb-2">5. In our experiment, which sensor type generally relies on counting pulses from a toothed wheel or reflective tape?</p>
+                            <div class="flex flex-col">
+                                <label for="post-q4-A" class="quiz-option-container" id="post-q4-label-A">
+                                    <input type="radio" id="post-q4-A" name="post-q4" value="A" onclick="checkAnswer('post', 4, 'A')">
+                                    <span>A. Stroboscope</span>
+                                </label>
+                                <label for="post-q4-B" class="quiz-option-container" id="post-q4-label-B">
+                                    <input type="radio" id="post-q4-B" name="post-q4" value="B" onclick="checkAnswer('post', 4, 'B')">
+                                    <span>B. DC Tacho-generator</span>
+                                </label>
+                                <label for="post-q4-C" class="quiz-option-container" id="post-q4-label-C">
+                                    <input type="radio" id="post-q4-C" name="post-q4" value="C" onclick="checkAnswer('post', 4, 'C')">
+                                    <span>C. Photoelectric and Proximity sensors</span>
+                                </label>
+                                <label for="post-q4-D" class="quiz-option-container" id="post-q4-label-D">
+                                    <input type="radio" id="post-q4-D" name="post-q4" value="D" onclick="checkAnswer('post', 4, 'D')">
+                                    <span>D. Only the DC Tacho-generator</span>
+                                </label>
+                            </div>
+                            <div class="quiz-feedback" id="post-feedback-4"></div>
+                        </div>
+
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // --- GLOBAL STATE ---
+        let currentTab = 'aim';
+        let experimentData = []; // Stores objects: { setSpeed, tacho, prox, photo, hall }
+        // Four chart instances, one for each sensor
+        let tachoChart, proxChart, photoChart, hallChart;
+
+        // --- QUIZ DATA ---
+        const quizAnswers = {
+            pre: ['A', 'C', 'A', 'C', 'B'], // Q4 answer changed to C
+            post: ['B', 'C', 'C', 'A', 'C']
+            // Post-Q4 explanation: 1200 RPM / 60 sec/min = 20 Revolutions/Sec. 20 RPS * 60 teeth/Rev = 1200 Pulses/Sec.
+        };
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Cover Page Logic ---
+            const coverPage = document.getElementById('cover-page');
+            const mainContent = document.getElementById('main-lab-content');
+            const continueBtn = document.getElementById('continue-btn');
+
+            continueBtn.addEventListener('click', () => {
+                // Start fading out the cover page
+                coverPage.style.opacity = '0';
+                
+                // After the fade, hide it and show the main content
+                setTimeout(() => {
+                    coverPage.style.display = 'none';
+                    // Show the main content and start fading it in
+                    mainContent.classList.remove('hidden-content');
+                    // We use another timeout to ensure the 'display' change has registered
+                    // before we change opacity, ensuring the fade-in works
+                    setTimeout(() => {
+                         mainContent.style.opacity = '1';
+                    }, 20); // A small delay
+                   
+                }, 500); // 500ms matches the CSS transition duration
+            });
+
+
+            // --- Main Lab Logic ---
+            
+            // Activate the initial tab
+            showTab(currentTab);
+            
+            // Initialize all four graphs
+            initializeAllGraphs();
+            
+            // Add event listeners for simulation controls
+            const slider = document.getElementById('motor-speed-slider');
+            const display = document.getElementById('motor-speed-display');
+            const motorVisual = document.getElementById('motor-visual');
+
+            // Update display and animation on slider input
+            slider.addEventListener('input', () => {
+                const speed = slider.value;
+                display.textContent = `${speed} RPM`;
+                
+                // Update animation speed
+                if (speed > 0) {
+                    const duration = 60 / speed;
+                    motorVisual.style.animation = `spin ${duration}s linear infinite`;
+                    motorVisual.classList.add('spinner');
+                } else {
+                    motorVisual.style.animation = 'none';
+                    motorVisual.classList.remove('spinner');
+                }
+            });
+
+            // Trigger initial update for slider
+            slider.dispatchEvent(new Event('input'));
+
+            // Add listeners for experiment buttons
+            document.getElementById('take-reading-btn').addEventListener('click', takeReading);
+            document.getElementById('clear-data-btn').addEventListener('click', clearAllData);
+            
+            // Add listener for PDF export button
+            document.getElementById('export-pdf-btn').addEventListener('click', exportToPDF);
+        });
+        
+        // --- PDF EXPORT FUNCTION (BUG FIX APPLIED) ---
+        function exportToPDF() {
+            const { jsPDF } = window.jspdf;
+            const btn = document.getElementById('export-pdf-btn');
+            const content = document.getElementById('results-content');
+            
+            btn.textContent = 'Exporting...';
+            btn.disabled = true;
+
+            // --- BUG FIX: Disable chart animations before capture ---
+            const charts = [tachoChart, proxChart, photoChart, hallChart];
+            charts.forEach(chart => {
+                if (chart) {
+                    chart.options.animation = false;
+                    chart.update('none'); // Update chart to its static state
+                }
+            });
+
+            // Use html2canvas to capture the results content div
+            html2canvas(content, { 
+                scale: 2, // Higher scale for better PDF quality
+                windowWidth: content.scrollWidth, 
+                windowHeight: content.scrollHeight 
+            }).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                
+                // Get canvas and PDF dimensions
+                const canvasWidth = canvas.width;
+                const canvasHeight = canvas.height;
+                
+                // A4 dimensions in mm: 210 x 297
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = pdf.internal.pageSize.getHeight();
+                
+                // Calculate the ratio to fit image width to PDF width
+                const ratio = canvasWidth / pdfWidth;
+                const imgHeight = canvasHeight / ratio; // Total height of the image in mm
+
+                let heightLeft = imgHeight;
+                let position = 0;
+
+                // Add the first page
+                pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+                heightLeft -= pdfHeight;
+
+                // Add new pages as long as there's content left
+                while (heightLeft > 0) {
+                    position = -heightLeft; // The new Y-position of the image is negative
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+                    heightLeft -= pdfHeight;
+                }
+
+                // Save the PDF
+                pdf.save('speed-lab-results.pdf');
+                
+                // --- Re-enable chart animations ---
+                charts.forEach(chart => {
+                    if (chart) {
+                        chart.options.animation = true;
+                        chart.update('normal'); // Update to re-enable animations
+                    }
+                });
+                
+                btn.textContent = 'Export to PDF';
+                btn.disabled = false;
+
+            }).catch(err => {
+                console.error("Error exporting PDF:", err);
+                
+                // --- Re-enable animations even on error ---
+                charts.forEach(chart => {
+                    if (chart) {
+                        chart.options.animation = true;
+                        chart.update('normal');
+                    }
+                });
+
+                btn.textContent = 'Export to PDF';
+                btn.disabled = false;
+            });
+        }
+
+        // --- TAB NAVIGATION ---
+        function showTab(tabId) {
+            currentTab = tabId;
+            
+            // Hide all content panes
+            document.querySelectorAll('.tab-content').forEach(pane => {
+                pane.classList.remove('active');
+            });
+            
+            // Deactivate all tab buttons
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Show the target content pane
+            document.getElementById(`${tabId}-content`).classList.add('active');
+            
+            // Activate the target tab button
+            document.querySelector(`.tab-button[onclick="showTab('${tabId}')"]`).classList.add('active');
+        }
+
+        // --- QUIZ LOGIC ---
+        function checkAnswer(quizType, questionIndex, selectedOption) {
+            const correctAnswer = quizAnswers[quizType][questionIndex];
+            const feedbackEl = document.getElementById(`${quizType}-feedback-${questionIndex}`);
+            const questionContainer = document.querySelector(`.quiz-question[data-quiz="${quizType}"][data-question="${questionIndex}"]`);
+            
+            const optionLabels = questionContainer.querySelectorAll('.quiz-option-container');
+            const optionInputs = questionContainer.querySelectorAll('input[type="radio"]');
+
+            // Disable all options
+            optionInputs.forEach(input => {
+                input.disabled = true;
+            });
+            optionLabels.forEach(label => {
+                label.classList.add('disabled');
+            });
+
+            // Find the selected label
+            const selectedLabel = document.getElementById(`${quizType}-q${questionIndex}-label-${selectedOption}`);
+            // Find the correct label
+            const correctLabel = document.getElementById(`${quizType}-q${questionIndex}-label-${correctAnswer}`);
+
+            if (selectedOption === correctAnswer) {
+                feedbackEl.textContent = "Correct!";
+                feedbackEl.className = 'quiz-feedback correct';
+                if (selectedLabel) {
+                    selectedLabel.classList.add('correct');
+                }
+            } else {
+                feedbackEl.textContent = `Incorrect. The correct answer is ${correctAnswer}.`;
+                feedbackEl.className = 'quiz-feedback incorrect';
+                if (selectedLabel) {
+                    selectedLabel.classList.add('incorrect');
+                }
+                if (correctLabel) {
+                    correctLabel.classList.add('correct');
+                }
+            }
+        }
+
+        // --- SIMULATION LOGIC (New Error Margins) ---
+
+        /** Helper: Get random number in a range */
+        const randRange = (min, max) => min + Math.random() * (max - min);
+
+        /** Helper: Apply a percentage error to a value */
+        const applyError = (value, percentMin, percentMax) => {
+            const percentError = randRange(percentMin, percentMax) / 100;
+            const errorAmount = value * percentError;
+            // Error can be positive or negative
+            return value + (Math.random() > 0.5 ? errorAmount : -errorAmount);
+        };
+
+        function simulateReadings(setSpeed) {
+            // DC Tacho-generator (User did not specify, keeping old logic)
+            const tacho = Math.max(0, Math.round(setSpeed * 0.99 + (Math.random() - 0.5) * 4)); 
+            
+            // Inductive Proximity Sensor (as "contactless tacho-meter": ±0.04% to ±0.05%)
+            const prox = Math.max(0, Math.round(applyError(setSpeed, 0.04, 0.05)));
+            
+            // Photoelectric Sensor: ±0.01% to ±0.1%
+            const photo = Math.max(0, Math.round(applyError(setSpeed, 0.01, 0.1)));
+            
+            // Hall Effect Sensor: ±0.05%
+            const hall = Math.max(0, Math.round(applyError(setSpeed, 0.05, 0.05)));
+
+            return { setSpeed, tacho, prox, photo, hall };
+        }
+
+        function takeReading() {
+            const setSpeed = parseInt(document.getElementById('motor-speed-slider').value);
+            const newReading = simulateReadings(setSpeed);
+            experimentData.push(newReading);
+            
+            updateReadingsTable();
+            updateAllGraphs(); // This will now update all four line charts
+
+            showTab('results');
+        }
+
+        // --- BUG FIX: Removed confirm() as it does not work in the iframe ---
+        function clearAllData() {
+            experimentData = [];
+            updateReadingsTable();
+            updateAllGraphs(); // Clears all the plot graphs
+            
+            // Reset quizzes
+            document.querySelectorAll('.quiz-question').forEach(qContainer => {
+                const quizType = qContainer.dataset.quiz;
+                const qIndex = qContainer.dataset.question;
+                
+                // Clear feedback
+                const feedbackEl = document.getElementById(`${quizType}-feedback-${qIndex}`);
+                if (feedbackEl) feedbackEl.textContent = '';
+                
+                // Reset inputs
+                qContainer.querySelectorAll('input[type="radio"]').forEach(input => {
+                    input.disabled = false;
+                    input.checked = false;
+                });
+                
+                // Reset labels
+                qContainer.querySelectorAll('.quiz-option-container').forEach(label => {
+                    label.classList.remove('disabled', 'correct', 'incorrect');
+                });
+            });
+            
+            // Go back to the simulation tab
+            showTab('simulation');
+        }
+        
+        // --- RESULTS & GRAPHING LOGIC (Updated for 4 graphs) ---
+        function updateReadingsTable() {
+            const tableBody = document.getElementById('results-table-body');
+            tableBody.innerHTML = ''; 
+
+            if (experimentData.length === 0) {
+                tableBody.innerHTML = `
+                    <tr class="bg-white border-b">
+                        <td colspan="6" class="px-6 py-4 text-center text-gray-500">No readings taken yet. Go to the Simulation tab.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Sort data by setSpeed for the table (makes it easier to read)
+            experimentData.sort((a, b) => a.setSpeed - b.setSpeed);
+
+            experimentData.forEach((reading, index) => {
+                const row = document.createElement('tr');
+                row.className = 'bg-white border-b hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="px-6 py-4 font-medium text-gray-900">${index + 1}</td>
+                    <td class="px-6 py-4 font-bold text-blue-700">${reading.setSpeed}</td>
+                    <td class="px-6 py-4">${reading.tacho}</td>
+                    <td class="px-6 py-4">${reading.prox}</td>
+                    <td class="px-6 py-4">${reading.photo}</td>
+                    <td class="px-6 py-4">${reading.hall}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        /**
+         * Helper function to create a standardized line chart for a sensor.
+         */
+        function createSensorChart(canvasId, sensorLabel, sensorColor) {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            return new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [], // X-axis: Set Speed
+                    datasets: [
+                        {
+                            label: sensorLabel,
+                            data: [], // Y-axis: Sensor Reading
+                            borderColor: sensorColor,
+                            backgroundColor: sensorColor.replace('rgb', 'rgba').replace(')', ', 0.1)'),
+                            borderWidth: 2,
+                            tension: 0.1
+                        },
+                        {
+                            label: 'Ideal (Set Speed)',
+                            data: [], // Y-axis: Set Speed
+                            borderColor: 'rgb(107, 114, 128)', // gray-500
+                            backgroundColor: 'rgba(107, 114, 128, 0.1)',
+                            borderWidth: 2,
+                            borderDash: [5, 5], // Dashed line
+                            tension: 0.1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Set Motor Speed (RPM)' },
+                            ticks: {
+                                maxRotation: 0,
+                                autoSkip: true,
+                            }
+                        },
+                        y: {
+                            title: { display: true, text: 'Measured Speed (RPM)' },
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        tooltip: { mode: 'index', intersect: false },
+                        legend: { position: 'top' }
+                    }
+                    // Animation is enabled by default, we will disable it
+                    // only during the PDF export
+                }
+            });
+        }
+
+        /**
+         * Initializes all four charts on page load.
+         */
+        function initializeAllGraphs() {
+            // A check to make sure the elements exist before trying to create charts
+            // This is important because the main lab is hidden on load
+            if (!document.getElementById('tacho-chart')) return;
+
+            tachoChart = createSensorChart('tacho-chart', 'Tachometer', 'rgb(239, 68, 68)');
+            proxChart = createSensorChart('prox-chart', 'Proximity Sensor', 'rgb(37, 99, 235)');
+            photoChart = createSensorChart('photo-chart', 'Photoelectric Sensor', 'rgb(22, 163, 74)');
+            hallChart = createSensorChart('hall-chart', 'Hall Effect Sensor', 'rgb(147, 51, 234)');
+        }
+
+        /**
+         * Updates all four charts with the latest experimentData.
+         */
+        function updateAllGraphs() {
+            if (!tachoChart || !proxChart || !photoChart || !hallChart) {
+                // If charts aren't initialized (e.g., user clicks clear data before taking reading)
+                // We should initialize them just in case.
+                initializeAllGraphs();
+                if (!tachoChart) return; // If still not initialized, exit.
+            }
+
+            // Sort data by setSpeed for a clean line graph
+            experimentData.sort((a, b) => a.setSpeed - b.setSpeed);
+
+            const labels = experimentData.map(d => d.setSpeed);
+            const idealData = experimentData.map(d => d.setSpeed);
+
+            // Prepare data for each chart
+            const tachoData = experimentData.map(d => d.tacho);
+            const proxData = experimentData.map(d => d.prox);
+            const photoData = experimentData.map(d => d.photo);
+            const hallData = experimentData.map(d => d.hall);
+
+            // Helper to update a single chart
+            const updateChart = (chart, data) => {
+                chart.data.labels = labels;
+                chart.data.datasets[0].data = data;
+                chart.data.datasets[1].data = idealData;
+                chart.update();
+            };
+
+            updateChart(tachoChart, tachoData);
+            updateChart(proxChart, proxData);
+            updateChart(photoChart, photoData);
+            updateChart(hallChart, hallData);
+        }
+
+    </script>
+
+</body>
+</html>
